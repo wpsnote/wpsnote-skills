@@ -304,15 +304,19 @@ AI 同步文生图，返回可访问图片 URL（配合 `insert_image` 插入笔
 
 ### 18. `import_web_page`
 
-从白名单域名（微信公众号、知乎、豆瓣等）抓取并转换网页为新笔记。
+从指定 URL 抓取并转换公开 HTTP/HTTPS 网页为新笔记（不再限制特定白名单域名）。
 
 ```json
 {
-  "url": { "type": "string", "required": true, "description": "白名单域名网页 URL" }
+  "url": { "type": "string", "required": true, "description": "公开 HTTP/HTTPS 网页 URL（不支持内网、本机、IP 直连及黑名单站点）" }
 }
 ```
 
 **返回**：`{ note_id, title, link_url, message, warnings? }`。
+
+- 转换常见耗时约 5–30 秒，工具内部会轮询等待（最长约 48 秒）。
+- 不支持非 HTTP/HTTPS 协议、内网/本机/IP 直连地址、黑名单或未过安全审核站点，以及需登录/强反爬页面；转换失败会自动清理空白占位笔记。
+- 若因标题同步失败仅返回正文的笔记，会通过 `warnings` 提示可稍后重命名。
 
 ---
 

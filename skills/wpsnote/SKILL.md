@@ -144,7 +144,7 @@ wpsnote-cli auth status --json  # 验证鉴权与可用工具数
 | `batch_edit` | `batch-edit` | 原子批量编辑，执行顺序固定：`delete → replace → update_attrs → move → insert` |
 | `insert_image` | `insert-image` | 插入图片，`src`（公开 URL 或 ≤ 2 MiB data URI）与 `attachment_id` 二选一；CLI 可用 `--file` |
 | `generate_image` | `gen-image` | AI 同步文生图，返回 `{ image_url, task_id }`（需配合 `insert_image` 插入） |
-| `import_web_page` | `import-web` | 从白名单域名（公众号、知乎、豆瓣等）导入网页创建新笔记，返回 `{ note_id, title, link_url, message }` |
+| `import_web_page` | `import-web` | 从公开 HTTP/HTTPS 网页导入内容创建新笔记（不支持内网/IP/黑名单/需登录页面），返回 `{ note_id, title, link_url, message, warnings? }` |
 
 ### 3. 标签管理（8 个）
 
@@ -216,6 +216,7 @@ permanently_delete_note({ note_id }) → 永久删除（不可恢复）
 - **全局搜索索引延迟**：`search_notes` 对刚写入或刚修改的正文有十几秒到约 1 分钟的索引延迟；按标题查找请用 `list_notes({ keyword })`，已知 `note_id` 查正文请用 `search_note_content`。
 - **`edit_block` 后 ID 变化**：除 `insert` 可链式使用 `last_block_id`、`move` 不改变 `block_id` 外，其他修改后若继续编辑其他块，应重新调用 `get_note_outline` 刷新 ID。
 - **复杂参数与大正文（CLI）**：使用 `wpsnote-cli` 时，数组、嵌套对象或长 XML 优先使用 `--args-file <path>` 传参，不熟悉的参数先用 `wpsnote-cli schema <tool>` 查看并在写操作前加 `--dry-run` 验证。
+- **网页导入分工**：公开网页原样转存优先用 `import_web_page`；若遇到内网/IP、黑名单、登录墙、强反爬导致失败，或需要摘要提炼、保留定制排版时，改用 `web_fetch` 抓取正文后通过 `create_note` + `batch_edit` 写入。
 
 ## 参考文档
 

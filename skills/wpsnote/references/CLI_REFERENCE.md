@@ -179,6 +179,14 @@ wpsnote-cli restore --note_id <id>            # 从回收站恢复
 wpsnote-cli purge --note_id <id> --yes        # 永久删除（不可恢复，须先确认）
 ```
 
+### 网页导入
+
+```bash
+wpsnote-cli import-web --url "https://example.com/article" --json
+```
+
+支持公开 HTTP/HTTPS 网页（拒绝内网/本机/IP 直连、黑名单及需登录页面），转换耗时约 5–30 秒。
+
 ## 诊断与内置 Skill
 
 ```bash
