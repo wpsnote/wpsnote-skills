@@ -37,7 +37,7 @@
 
 | 错误码 | 说明 | 可重试 | 恢复方法 |
 |---|---|---|---|
-| `4008000001` / `4008000003` / `4008000004` / `4008000005` | 参数不合法、缺参、类型或范围错误 | 否 | 对照工具 `inputSchema`（CLI 可跑 `wpsnote-cli schema <tool>`）修正参数 |
+| `4008000001` / `4008000003` / `4008000004` / `4008000005` | 参数不合法、缺参、类型或范围错误（含 `import_web_page` 的非 HTTP/HTTPS、内网/IP 地址或不支持转换页面） | 否 | 对照工具 `inputSchema`（CLI 可跑 `wpsnote-cli schema <tool>`）修正参数；网页导入受限或失败时改用 `web_fetch` + `create_note` + `batch_edit` |
 | `4048001802` | 工具不存在或当前 Scope 未开放 | 否 | 运行 `tools/list` 或 `wpsnote-cli tools list` 检查可用工具 |
 | `4048001901` | 笔记不存在或已在回收站中 | 否 | 用 `list_notes` / `search_notes` / `list_trash` 确认有效 `note_id` |
 | `4048002001` | 标签不存在 | 否 | 用 `find_tags` / `list_tags` 获取有效 `tag_id` 或 `path` |
@@ -76,3 +76,4 @@
 1. **写入报 `4048002108`（block not found）**：编辑会使其他块 ID 变化，或传入了容器内部段落 ID → 立即调用 `get_note_outline` 重新获取顶层 `block_id`。
 2. **`search_notes` 搜不到刚写入的笔记**：云端全文索引有十几秒到约 1 分钟延迟 → 改用 `list_notes({ keyword })` 按标题筛选，或已知 `note_id` 时用 `search_note_content` 直接检索。
 3. **写操作返回超时或未知错误**：重试前先调用 `get_note_outline` 或 `read_note` 检查前一次写入是否已落库，避免重复插入内容。
+4. **`import_web_page` 导入失败（`4008000001` / `5008001801` / 超时）**：常见原因为传入内网/本机/IP 地址、黑名单站点、目标页需要登录或有强反爬限制，或转换服务不可用；先确认地址为公开 HTTP/HTTPS 页面，若仍失败则改用 `web_fetch` 获取正文再通过 `create_note` + `batch_edit` 写入（失败时服务端会自动清理空白笔记）。

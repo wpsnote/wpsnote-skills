@@ -161,7 +161,7 @@ wpsnote-cli read --help
 | 标签 | `wpsnote-cli manage-tags` | `manage_note_tags` | 单篇或批量管理笔记文件级标签 |
 | 标签 | `wpsnote-cli add-note-tags` / `remove-note-tags` | `add_note_tags` / `remove_note_tags` | 向笔记增量追加/移除标签 |
 | 标签 | `wpsnote-cli rename-tag` / `delete-tag` | `rename_tag` / `delete_tag` | 全局重命名或删除标签（删除需 `--yes`） |
-| 导入 | `wpsnote-cli import-web` | `import_web_page` | 导入支持域名的网页内容 |
+| 导入 | `wpsnote-cli import-web` | `import_web_page` | 导入公开 HTTP/HTTPS 网页内容为新笔记 |
 | 回收站 | `wpsnote-cli trash-list` | `list_trash` | 查看回收站笔记 |
 | 回收站 | `wpsnote-cli trash` / `restore` | `trash_note` / `restore_note` | 移入回收站（`--yes`）/ 从回收站恢复 |
 | 回收站 | `wpsnote-cli purge` | `permanently_delete_note` | 永久删除回收站中的笔记（不可恢复，需 `--yes`） |

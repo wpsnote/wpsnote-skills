@@ -188,3 +188,21 @@ wpsnote-cli trash-list --limit 20
 wpsnote-cli restore --note_id <id>
 wpsnote-cli purge --note_id <id> --yes
 ```
+
+---
+
+### UC-09：网页导入与受限页面降级
+
+```json
+// 1. 公开 HTTP/HTTPS 网页直接一键导入（不再限制白名单域名）
+import_web_page({ "url": "https://example.com/article" })
+// → { note_id: "<id>", title: "...", link_url: "https://...", message: "网页导入成功" }
+
+// 2. CLI 方式
+// wpsnote-cli import-web --url "https://example.com/article"
+```
+
+若返回参数或转换失败（如目标页面需要登录、强反爬拦截或需要摘要改写/精细排版），降级为：
+```
+web_fetch(url) → 整理为 WPS XML → create_note → get_note_outline → batch_edit
+```
