@@ -6,20 +6,22 @@
 
 笔记，是思想落地的地方。
 
-本仓库以 `wpsnote` 为基础能力，让灵犀、WorkBuddy、豆包办公、千问办公、Grok Bot 等主流 AI Agent 通过**云端 MCP** 或**云端 CLI** 直接读写、搜索、整理和管理 WPS 笔记——不依赖桌面端运行。
+让 **WPS灵犀**、**WorkBuddy**、**豆包工作**、**千问办公** 等 AI 助手通过云端直接搜索、读写和整理 WPS 笔记——无需启动桌面客户端，也无需手动编辑配置文件。
 
 ---
 
-## 快速接入：云端 MCP 与云端 CLI
+## 快速开始
 
-云端 MCP 与云端 CLI 对接同一个云端服务端，工具能力完全一致，按客户端形态任选其一即可：
+1. 打开 [连接 AI 页面](https://ainote.kdocs.cn/mcp-svc/keys/page) 并登录 WPS 账号。
+2. 点击要连接的 AI（**WPS灵犀** / **WorkBuddy** / **豆包工作** / **千问办公** / **自定义**）。
+3. 选择权限范围（`只读` / `读写` / `完整`），点击 **复制接入指令**，直接粘贴发给 AI 助手即可自动完成配置。
 
-### 方式一：配置云端 MCP（推荐用于办公 AI / 桌面 Agent）
+![连接 AI 页面预览](docs/assets/connect-ai.png)
 
-适用于灵犀、WorkBuddy、豆包办公、千问办公、Grok Bot、Cherry Studio 等支持 Streamable HTTP MCP 的客户端：
+<details>
+<summary><b>手动配置 MCP（JSON）</b></summary>
 
-1. 前往 [https://ainote.kdocs.cn/mcp-svc/keys/page](https://ainote.kdocs.cn/mcp-svc/keys/page) 登录 WPS 账号并生成 API Key（按需勾选 `read` / `write` / `destructive` 权限）。
-2. 在客户端 MCP 配置文件中加入 `wpsnote`：
+在连接弹窗左下角点击 **手动配置**，可直接预览并复制完整 JSON 配置或单独复制凭证；也可在支持 Streamable HTTP MCP 的客户端中手动填入：
 
 ```json
 {
@@ -34,105 +36,77 @@
 }
 ```
 
-### 方式二：安装云端 CLI（推荐用于终端型 Agent / 脚本自动化）
+</details>
 
-适用于终端型 Agent、自动化 Bot 及批量导入导出脚本（需 Node.js ≥ 20.12）：
+<details>
+<summary><b>命令行工具（wpsnote-cli，适合终端 Agent 与脚本自动化）</b></summary>
+
+需 Node.js ≥ 20.12；可在连接页右上角 **使用说明 → 命令行工具 (CLI)** 一键复制提示词发给 AI 自动安装，或手动执行：
 
 ```bash
-# 1. 全局安装云端 CLI
-npm install -g wpsnote-cli
+# 1. 全局安装（国内推荐使用 npmmirror 镜像）
+npm install -g wpsnote-cli --registry=https://registry.npmmirror.com
 
-# 2. 登录授权（浏览器 OAuth，无浏览器环境可加 --no-browser）
+# 2. 登录授权（无浏览器环境可加 --no-browser）
 wpsnote-cli auth login
 
-# 或直接从 MCP JSON 导入 / 通过环境变量鉴权
-wpsnote-cli auth import <mcp.json>
-# export WPS_NOTE_API_KEY="<your-api-key>"
-
-# 3. 验证连接、权限与到期时间
-wpsnote-cli auth status --json
-
-# 4. 常用命令测试
+# 3. 安装对应 AI Skill 并验证连接
+wpsnote-cli skills install
 wpsnote-cli list --limit 10
-wpsnote-cli read --help
 ```
 
-> 若此前安装过旧桌面端附带的 `~/.wpsnote-cli`，按安装提示在桌面端「AI 实验室 → 命令行工具 → 卸载」清理后再使用云端 `wpsnote-cli`。  
-> 在脚本或管道中解析 `--json` 输出时，建议固定追加 `--no-update-notice` 参数避免升级提示混入标准输出。详细文档见 [CLI_REFERENCE.md](./skills/wpsnote/references/CLI_REFERENCE.md) 与 [API_REFERENCE.md](./skills/wpsnote/references/API_REFERENCE.md)。
+- 其他鉴权方式：`wpsnote-cli auth import <mcp.json>` 或环境变量 `WPS_NOTE_API_KEY`。
+- 查看状态与到期时间：`wpsnote-cli auth status --json`；脚本解析 `--json` 时建议加 `--no-update-notice`。
+- 如此前装过旧桌面端 `~/.wpsnote-cli`，建议先在桌面端「AI 实验室 → 命令行工具 → 卸载」清理避免冲突。
 
-### 方式三：安装 Skills 插件（支持插件市场的客户端）
+</details>
 
-在支持插件市场的 AI 客户端中注册本仓库并按需安装 Skill 组：
+<details>
+<summary><b>插件市场与 WorkBuddy Connector</b></summary>
 
-```text
-/plugin marketplace add wpsnote/wpsnote-skills
-```
+- 支持插件市场的客户端可直接添加仓库 `wpsnote/wpsnote-skills`（`/plugin marketplace add wpsnote/wpsnote-skills`）后按需选择分组安装，分组定义见 [marketplace.json](./.claude-plugin/marketplace.json)。
+- WorkBuddy Connector 源包与接入文档见 [workbuddy/wpsnote-connector](./workbuddy/wpsnote-connector) 与 [workbuddy-integration.md](./docs/workbuddy-integration.md)。
 
-建议优先安装 `core-skills`（包含基础 skill `wpsnote`），再按需安装各场景组：
-
-```text
-/plugin install core-skills@wpsnote-skills
-/plugin install note-ops-skills@wpsnote-skills
-/plugin install content-skills@wpsnote-skills
-/plugin install capture-skills@wpsnote-skills
-/plugin install learning-skills@wpsnote-skills
-```
+</details>
 
 ---
 
-## Skill 分类（共 13 个）
+## Skills
 
-- [./skills](./skills)：全部 Skill（每个文件夹内含独立 `SKILL.md`）
-- [./comm_script](./comm_script)：跨 Skill 复用的公共脚本（[wps_cli.py](./comm_script/wps_cli.py)、[image_gen.py](./comm_script/image_gen.py)）
+- **核心能力**：[wpsnote](./skills/wpsnote) — 通过云端 MCP / CLI 搜索、读写、整理和管理 WPS 笔记。
+- **场景扩展**：涵盖 **整理排版**、**内容创作**、**阅读提炼**、**文档与网页导入**、**学习复习** 等 12 个场景 Skill，源码位于 [./skills](./skills)。
 
-### 核心能力（`core-skills`）
+<details>
+<summary>展开全部 13 个 Skill 明细</summary>
 
-| Skill | 说明 |
-|-------|------|
-| [wpsnote](./skills/wpsnote) | 通过云端 MCP（`wpsnote`）和云端 CLI（`wpsnote-cli`）读取、编辑、搜索和管理 WPS 笔记 |
+| 分类 | Skill | 说明 |
+|------|-------|------|
+| 核心能力 | [wpsnote](./skills/wpsnote) | 通过云端 MCP / CLI 读写、搜索、整理和管理 WPS 笔记 |
+| 整理与排版 | [wpsnote-beautifier](./skills/wpsnote-beautifier) | 智能美化排版、标题层级、高亮块与分栏，严格遵循 WPS 预设色板 |
+| 整理与排版 | [tag-organize](./skills/tag-organize) | 清理混乱标签、重构多级标签体系、优化分类结构 |
+| 内容创作 | [content-creator](./skills/content-creator) | 风格画像 → 大纲 → 深度研究 → 成文定稿的完整创作流 |
+| 内容创作 | [wechat-publisher](./skills/wechat-publisher) | 将笔记排版导出为微信公众号 HTML，内置多种模板 |
+| 内容创作 | [xiaohongshu-note-creator](./skills/xiaohongshu-note-creator) | 将笔记转化为小红书图文方案，含分页文案、配图与话题 |
+| 阅读提炼 | [content-digest](./skills/content-digest) | URL / 图片 / PDF / 文本提炼为结构化知识笔记 |
+| 阅读提炼 | [news-to-note](./skills/news-to-note) | 结合已有笔记库解读新闻，生成个性化 insight 与简报 |
+| 阅读提炼 | [paper-researcher](./skills/paper-researcher) | arXiv / OpenAlex 检索、下载 PDF、精读并沉淀为笔记 |
+| 信息捕获 | [doc-importer](./skills/doc-importer) | 批量导入本地 Obsidian / 思源 / PDF / Word / HTML 文档 |
+| 信息捕获 | [web-importer](./skills/web-importer) | 无损导入公众号、X 与通用网页，保留样式与插图 |
+| 学习复习 | [study-assistant](./skills/study-assistant) | 课堂逐字稿整理为主笔记、闪卡、误区补缺与费曼提纲 |
+| 学习复习 | [note-review-coach](./skills/note-review-coach) | 基于已有笔记出题自测，按原文证据批改并给出复习建议 |
 
-### 笔记整理与辅助（`note-ops-skills`）
+> 跨 Skill 复用的公共脚本位于 [./comm_script](./comm_script)（[wps_cli.py](./comm_script/wps_cli.py)、[image_gen.py](./comm_script/image_gen.py)）。
 
-| Skill | 说明 |
-|-------|------|
-| [wpsnote-beautifier](./skills/wpsnote-beautifier) | 智能美化笔记，优化标题层级、高亮块与分栏排版，严格使用 WPS 预设色板 |
-| [tag-organize](./skills/tag-organize) | 清理混乱标签、重构多级标签体系、优化分类结构 |
-
-### 内容创作（`content-skills`）
-
-| Skill | 说明 |
-|-------|------|
-| [content-creator](./skills/content-creator) | 完整创作工作流：风格画像 → 需求确认 → 大纲 → 深度研究 → 文章 → 定稿 |
-| [wechat-publisher](./skills/wechat-publisher) | 将 WPS 笔记排版导出为微信公众号 HTML，支持多种模板风格 |
-| [xiaohongshu-note-creator](./skills/xiaohongshu-note-creator) | 将笔记 / 文章转化为小红书图文方案，含每页文案、配图和话题标签 |
-
-### 搜索与阅读（`content-skills`）
-
-| Skill | 说明 |
-|-------|------|
-| [content-digest](./skills/content-digest) | 万能内容提炼：URL / 图片 / PDF / 粘贴文本 → 结构化知识笔记，支持图片视觉解读 |
-| [news-to-note](./skills/news-to-note) | 新闻智能解读，结合已有笔记库输出个性化 insight，支持新闻简报 |
-| [paper-researcher](./skills/paper-researcher) | 学术论文全流程：arXiv / OpenAlex 搜索 → 下载 PDF → 精读分析 → 存入笔记 |
-
-### 信息捕获（`capture-skills`）
-
-| Skill | 说明 |
-|-------|------|
-| [doc-importer](./skills/doc-importer) | 批量导入本地文档（Obsidian / 思源 / PDF / Word / HTML 等）到 WPS 笔记 |
-| [web-importer](./skills/web-importer) | 网页无损导入：公众号 / X(Twitter) / 通用网页 → WPS 笔记，保留样式与按位插图 |
-
-### 学习场景（`learning-skills`）
-
-| Skill | 说明 |
-|-------|------|
-| [study-assistant](./skills/study-assistant) | 课堂逐字稿整理为主笔记、重点提炼与闪卡、误区与前置补缺、费曼提纲及旧知关联 |
-| [note-review-coach](./skills/note-review-coach) | 基于已有笔记生成不提前泄题的自测题，作答后按原文证据批改并输出复习建议 |
+</details>
 
 ---
 
-## 命令速查
+## 能力参考
 
-**核心操作模式**：先定位（`outline` / `find` / `search`）→ 再读取（`read` / `section` / `read-blocks`）→ 最后编辑（`edit` / `batch-edit`）
+云端 MCP 与 `wpsnote-cli` 共享同一套能力，遵循 **先定位（outline / find / search）→ 再读取（read / section）→ 最后编辑（edit / batch-edit）** 的操作模式。详细说明见 [CLI_REFERENCE.md](./skills/wpsnote/references/CLI_REFERENCE.md) 与 [API_REFERENCE.md](./skills/wpsnote/references/API_REFERENCE.md)。
+
+<details>
+<summary>展开全部 CLI 命令与 MCP 工具速查</summary>
 
 正文以语义 XML 格式交换，块定位基于顶层 `block_id`（10 位字母数字）；文件级标签与回收站使用专用命令/工具管理。
 
@@ -166,11 +140,16 @@ wpsnote-cli read --help
 | 回收站 | `wpsnote-cli trash` / `restore` | `trash_note` / `restore_note` | 移入回收站（`--yes`）/ 从回收站恢复 |
 | 回收站 | `wpsnote-cli purge` | `permanently_delete_note` | 永久删除回收站中的笔记（不可恢复，需 `--yes`） |
 
+</details>
+
 ---
 
-## 创建与贡献 Skill
+## 贡献 Skill
 
-在 `skills/<your-skill-name>/SKILL.md` 下新建文件，保持结构聚焦于具体业务场景：
+在 `skills/<your-skill-name>/SKILL.md` 下新建场景 Skill，读写与标签操作统一复用 [wpsnote](./skills/wpsnote/SKILL.md)（完整规范见 [claude-skills-complete-guide.md](./claude-skills-complete-guide.md)），欢迎通过 [PR](https://github.com/wpsnote/wpsnote-skills/pulls) / [Issue](https://github.com/wpsnote/wpsnote-skills/issues) 或 [WPS 社区](https://bbs.wps.cn/topics/node/28) 提交与交流。
+
+<details>
+<summary>查看 Skill 模板与提交流程</summary>
 
 ```markdown
 ---
@@ -185,15 +164,11 @@ description: 一句话说明 Skill 的能力范围与触发条件
 [在此编写业务场景的工作流、输入输出格式与质量要求]
 ```
 
-编写规范详见 [claude-skills-complete-guide.md](./claude-skills-complete-guide.md)。
+1. **明确边界**：在 `description` 中写清触发条件，避免与现有 Skill 重叠。
+2. **复用基础能力**：接口调用、XML 与错误处理直接引用 [wpsnote](./skills/wpsnote/SKILL.md)，Python 脚本统一复用 [comm_script/wps_cli.py](./comm_script/wps_cli.py)。
+3. **更新索引**：同步更新 `.claude-plugin/marketplace.json` 与 `README.md` 中的 Skills 列表后提交 PR。
 
-### 贡献步骤
-
-1. **独立场景边界**：编写 `SKILL.md` 时明确 `name` 与带清晰触发边界的 `description`，避免与现有 Skill 重叠。
-2. **复用基础能力**：笔记读写、标签管理、XML 格式与错误处理均直接引用 [wpsnote](./skills/wpsnote/SKILL.md)（Python 批量脚本统一复用 [comm_script/wps_cli.py](./comm_script/wps_cli.py)），不在场景 Skill 中重复抄写接口细节。
-3. **更新索引并提交 PR**：同步更新 `.claude-plugin/marketplace.json` 与 `README.md` 中的 Skill 列表，或通过 [Issue](https://github.com/wpsnote/wpsnote-skills/issues) / [WPS 社区](https://bbs.wps.cn/topics/node/28) 交流反馈。
-
-[![加入 WPS 社区](https://img.shields.io/badge/WPS笔记-加入WPS社区-FF6B35?style=flat-square)](https://bbs.wps.cn/topics/node/28)
+</details>
 
 ## 贡献者
 
